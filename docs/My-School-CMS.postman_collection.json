@@ -1,0 +1,39 @@
+{
+  "info": { "name": "My School CMS API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "http://localhost:5000/api/health" }
+    },
+    {
+      "name": "Public settings",
+      "request": { "method": "GET", "url": "http://localhost:5000/api/public/settings" }
+    },
+    {
+      "name": "Public content",
+      "request": { "method": "GET", "url": "http://localhost:5000/api/public/content?type=news&lang=en" }
+    },
+    {
+      "name": "Submit enquiry",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"guardianName\": \"Example Guardian\",\n  \"contact\": \"guardian@example.com\",\n  \"grade\": \"Grade 6\",\n  \"message\": \"Please send admission information\"\n}" },
+        "url": "http://localhost:5000/api/public/enquiries"
+      }
+    },
+    {
+      "name": "Admin login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@myschool.school\",\n  \"password\": \"ChangeMe123!\"\n}" },
+        "url": "http://localhost:5000/api/auth/login"
+      }
+    }
+  ]
+}
