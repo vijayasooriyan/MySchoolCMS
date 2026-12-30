@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import api from '../../services/api';
 import { useLanguage } from '../../context/LanguageContext';
+import heroImage from '../../assets/hero.png';
 
 const fallbackCopy = {
   about: { en:'About our school', ta:'எங்கள் பள்ளியைப் பற்றி', si:'අපගේ පාසල ගැන' },
@@ -68,7 +69,7 @@ export function HomePage() {
   const gallery = items.filter((x) => x.type === 'gallery').slice(0,4);
   return <>
     <section className="hero">
-      <img className="hero-bg" src="/src/assets/hero.png" alt="School campus" />
+      <img className="hero-bg" src={heroImage} alt="School campus" />
       <div className="container hero-content">
         <div className="eyebrow">Learn • Grow • Lead</div>
         <h1>{localized(settings?.schoolName) || 'My School'}</h1>

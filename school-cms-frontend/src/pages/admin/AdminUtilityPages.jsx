@@ -4,21 +4,22 @@ import api from '../../services/api';
 
 export function MediaPage() {
   const [media,setMedia]=useState([]); const [loading,setLoading]=useState(true); const [message,setMessage]=useState('');
+  const [error,setError]=useState('');
   const [file,setFile]=useState(null);
   const [altText,setAltText]=useState({en:'',ta:'',si:''});
-  const load=()=>{setLoading(true);api.get('/admin/media').then(({data})=>setMedia(data.data)).finally(()=>setLoading(false));};
-  useEffect(load,[]);
+  const load=async()=>{setLoading(true);setError('');try{const {data}=await api.get('/admin/media');setMedia(data.data);}catch(err){setError(err.response?.data?.message||'Unable to load media library');}finally{setLoading(false);}};
+  useEffect(()=>{ load(); },[]);
   const upload=async(e)=>{
     e.preventDefault(); if(!file)return;
-    setMessage('');
+    setMessage('');setError('');
     const form=new FormData(); form.append('file',file); form.append('altText',JSON.stringify(altText));
     try { await api.post('/admin/media',form,{headers:{'Content-Type':'multipart/form-data'}}); setFile(null); setMessage('File uploaded successfully.'); load(); }
-    catch(err){ setMessage(err.response?.data?.message || 'Upload failed'); }
+    catch(err){ setError(err.response?.data?.message || 'Upload failed'); }
   };
-  const remove=async(item)=>{ if(!window.confirm('Delete this media file?'))return;try{await api.delete(`/admin/media/${item._id}`);load();}catch(err){setMessage(err.response?.data?.message||'Unable to delete media');}};
+  const remove=async(item)=>{ if(!window.confirm('Delete this media file?'))return;try{await api.delete(`/admin/media/${item._id}`);load();}catch(err){setError(err.response?.data?.message||'Unable to delete media');}};
   return <>
     <h1 style={{margin:'0 0 20px',color:'#173B6C'}}>Media library</h1>
-    {message&&<div className="alert alert-success">{message}</div>}
+    {message&&<div className="alert alert-success">{message}</div>}{error&&<div className="alert alert-error">{error}</div>}
     <form className="card" style={{padding:18,marginBottom:18,display:'flex',gap:10,alignItems:'center'}} onSubmit={upload}>
       <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>setFile(e.target.files[0])}/>
       <input aria-label="English alt text" placeholder="English alt text" value={altText.en} onChange={e=>setAltText({...altText,en:e.target.value})}/>
@@ -62,14 +63,15 @@ export function SettingsPage() {
 
 export function EnquiriesPage() {
   const [items,setItems]=useState([]); const [loading,setLoading]=useState(true); const [status,setStatus]=useState(''); const [search,setSearch]=useState('');
-  const load=()=>{setLoading(true);api.get('/admin/enquiries',{params:{status,search}}).then(({data})=>setItems(data.data)).finally(()=>setLoading(false));};
-  useEffect(load,[status,search]);
-  const update=async(item,statusValue)=>{await api.patch(`/admin/enquiries/${item._id}/status`,{status:statusValue});load();};
+  const [error,setError]=useState('');
+  const load=async()=>{setLoading(true);setError('');try{const {data}=await api.get('/admin/enquiries',{params:{status,search}});setItems(data.data);}catch(err){setError(err.response?.data?.message||'Unable to load enquiries');}finally{setLoading(false);}};
+  useEffect(()=>{ load(); },[status,search]);
+  const update=async(item,statusValue)=>{try{await api.patch(`/admin/enquiries/${item._id}/status`,{status:statusValue});load();}catch(err){setError(err.response?.data?.message||'Unable to update enquiry status');}};
   return <>
     <h1 style={{margin:'0 0 20px',color:'#173B6C'}}>Admission enquiries</h1>
     <div className="toolbar"><input style={{maxWidth:320,width:'100%',border:'1px solid #ccd7e5',borderRadius:9,padding:'10px'}} placeholder="Search enquiries" value={search} onChange={e=>setSearch(e.target.value)}/>
       <select className="lang-select" value={status} onChange={e=>setStatus(e.target.value)}><option value="">All statuses</option><option>new</option><option>reviewed</option><option>closed</option></select></div>
-    {loading?<div className="loading">Loading enquiries…</div>:<div className="table-wrap"><table><thead><tr><th>Guardian</th><th>Contact</th><th>Grade</th><th>Message</th><th>Submitted</th><th>Status</th></tr></thead><tbody>
+    {loading?<div className="loading">Loading enquiries…</div>:error?<div className="alert alert-error">{error}</div>:<div className="table-wrap"><table><thead><tr><th>Guardian</th><th>Contact</th><th>Grade</th><th>Message</th><th>Submitted</th><th>Status</th></tr></thead><tbody>
       {items.map(item=><tr key={item._id}><td>{item.guardianName}</td><td>{item.contact}</td><td>{item.grade}</td><td>{item.message}</td><td>{new Date(item.createdAt).toLocaleDateString()}</td><td><select className="lang-select" value={item.status} onChange={e=>update(item,e.target.value)}><option>new</option><option>reviewed</option><option>closed</option></select></td></tr>)}
     </tbody></table>{!items.length&&<div className="empty">No enquiries match the current filters.</div>}</div>}
   </>;
